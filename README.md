@@ -4,6 +4,13 @@ Estudiante: Ivan Eduardo Obando Alcayaga
 Matricula: 2023473008
 RUT: 21.761.140-7
 
+# lab no se .-.
+Descripcion:
+- ehhhhhhh estoy haciendo el lab, no tengo tiempo para hacer esto mas bonito
+
+This is a kind of old Flutter Proyect
+
+
 # lab 28_08_25
 Descripcion:
 - creacion de una linea de imagenes que se pueden mover
