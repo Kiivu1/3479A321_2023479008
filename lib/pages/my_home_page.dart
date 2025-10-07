@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:lab_21_08_25/pages/list_art.dart';
 import 'package:lab_21_08_25/pages/about.dart';
+import 'package:lab_21_08_25/pages/pixel_art_screen.dart';
 
 class MyHomePage extends StatefulWidget {
   const MyHomePage({super.key, required this.title});
@@ -37,6 +38,12 @@ class _MyHomePageState extends State<MyHomePage> {
     );
   }
 
+  void _goToPixelArt(){
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (context) => PixelArtScreen(title: 'Pixel Art Screen'))
+    );
+  }
   
 
   @override
@@ -81,9 +88,9 @@ class _MyHomePageState extends State<MyHomePage> {
 
       ),
       floatingActionButton: FloatingActionButton(
-        onPressed: null,
-        tooltip: 'Nothing',
-        child: const Icon(Icons.star),
+        onPressed: _goToPixelArt,
+        tooltip: 'go to pixel art',
+        child: const Icon(Icons.edit),
       ),
       //persistentFooterButtons: [ ..._makeFooterButtons() ],
     );
