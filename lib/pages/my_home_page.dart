@@ -13,16 +13,8 @@ class MyHomePage extends StatefulWidget {
 }
 
 class _MyHomePageState extends State<MyHomePage> {
-  int _counter = 10;
-  int _counterStart = 10;
 
-  Color _bgColor = Colors.white;
-  Color _colorB = Colors.purple;
-  
-  void _incrementCounter() { setState(() { _counter++;}); }
-  void _decreaseCounter() { setState((){ _counter--;}); }
-  void _resetCounter(){ setState((){ _counter = _counterStart; }); }
-  void _changeColor(){ setState((){ _bgColor = _colorB; }); }
+  Color _bgColor = Colors.purple;
 
   void _goToListArt(){
     Navigator.push(
@@ -115,28 +107,4 @@ class _MyHomePageState extends State<MyHomePage> {
     ];
   }
 
-  List<Widget> _makeFooterButtons(){
-    return [
-      FloatingActionButton(
-        onPressed: _incrementCounter,
-        tooltip: 'Increase',
-        child: const Icon(Icons.add),
-      ),
-      FloatingActionButton(
-        onPressed: _decreaseCounter,
-        tooltip: 'Decrease',
-        child: const Icon(Icons.remove),
-      ),
-      FloatingActionButton(
-        onPressed: _resetCounter,
-        tooltip: 'Reset',
-        child: const Icon(Icons.refresh),
-      ),
-      FloatingActionButton(
-        onPressed: _changeColor,
-        tooltip: 'Change Color',
-        child: const Icon(Icons.brush),
-      )
-    ];
-  }
 }

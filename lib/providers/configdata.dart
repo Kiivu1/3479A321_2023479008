@@ -1,11 +1,49 @@
 import 'package:flutter/material.dart';
+import 'package:lab_21_08_25/services/preferences.dart'; 
 
 class ConfigurationData extends ChangeNotifier{
+
+  final SharedPreferencesService _sharedPrefs;
+
   int _size = 18;
+  bool _isCustomPaletteEnabled = false;
+  bool _isNumbersShowing = true;
+
   int get size => _size;
+  bool get isCustomPaletteEnabled => _isCustomPaletteEnabled;
+  bool get isNumbersShowing => _isNumbersShowing;
 
   void setSize(int size) {
     this._size = size;
     notifyListeners();
   } 
+
+  Future<void> setGridSize(int newValue) async{
+    if (_size != newValue){
+      _size = newValue;
+      await _sharedPrefs.saveGridSize(newValue);
+      notifyListeners();
+    }
+  }
+
+  Future<void> setShowNumbers(bool newValue) async{
+    if (_isNumbersShowing != newValue){
+      _isNumbersShowing = newValue;
+      await _sharedPrefs.saveShowNumbers(newValue);
+      notifyListeners();
+    }
+  }
+
+  ConfigurationData(this._sharedPrefs){
+    _loadPreferences();
+  }
+
+  Future<void> _loadPreferences() async {
+    _size = await _sharedPrefs.loadSizePreference();
+    _isCustomPaletteEnabled = await _sharedPrefs.loadIsCustomPaletteEnabled();
+    _isNumbersShowing = await _sharedPrefs.loadIsNumbersShowing();
+
+    notifyListeners();
+  }
+
 }
