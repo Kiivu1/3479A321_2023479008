@@ -8,10 +8,21 @@ class ConfigurationData extends ChangeNotifier{
   int _size = 18;
   bool _isCustomPaletteEnabled = false;
   bool _isNumbersShowing = true;
+  List<String> _creations = [];
+  String? _lastCreationPath;
 
   int get size => _size;
   bool get isCustomPaletteEnabled => _isCustomPaletteEnabled;
   bool get isNumbersShowing => _isNumbersShowing;
+  List<String> get creations => _creations;
+  String? get lastCreationPath => _lastCreationPath;
+
+  Future<void> addCreation(String filePath) async{
+    _creations.insert(0, filePath);
+    _lastCreationPath = filePath;
+    await _sharedPrefs.saveCreations(_creations);
+    notifyListeners();
+  }
 
   void setSize(int size) {
     this._size = size;
@@ -42,6 +53,7 @@ class ConfigurationData extends ChangeNotifier{
     _size = await _sharedPrefs.loadSizePreference();
     _isCustomPaletteEnabled = await _sharedPrefs.loadIsCustomPaletteEnabled();
     _isNumbersShowing = await _sharedPrefs.loadIsNumbersShowing();
+    _creations = await _sharedPrefs.loadCreations();
 
     notifyListeners();
   }

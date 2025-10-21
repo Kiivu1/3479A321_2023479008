@@ -6,6 +6,7 @@ class SharedPreferencesService{
   static const String _gridKey = 'gridSize';
   static const String _paletteKey = '_isCustomPaletteEnabled';
   static const String _numberKey = '_isNumbersShowing';
+  static const String _creationKey = 'creations_list';
 
   //FUNCIONES DE CARGAR DATOS
   Future<int> loadSizePreference() async {
@@ -23,7 +24,17 @@ class SharedPreferencesService{
     return prefs.getBool(_numberKey) ?? false;
   }
 
+  Future<List<String>> loadCreations() async {
+    final SharedPreferences prefs = await SharedPreferences.getInstance();
+    return prefs.getStringList(_creationKey) ?? [];
+  }
+
   //FUNCION DE GUARDAR DATOS
+
+  Future<void> saveCreations(List<String> creations) async{
+    final SharedPreferences prefs = await SharedPreferences.getInstance();
+    await prefs.setStringList(_creationKey, creations);
+  }
 
   Future<void> saveGridSize(int newValue) async{
     final SharedPreferences prefs = await SharedPreferences.getInstance();

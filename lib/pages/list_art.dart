@@ -1,19 +1,46 @@
 import 'package:flutter/material.dart';
+import 'package:path_provider/path_provider.dart';
+import 'dart:io';
+import 'package:lab_21_08_25/providers/configdata.dart';
+import 'package:provider/provider.dart';
 
+class ListArtScreen extends StatefulWidget{
+  const ListArtScreen({super.key, required this.title});
 
-class ListArtScreen extends StatelessWidget {
+  final String title;
+
+  @override
+  State<ListArtScreen> createState() => _ListArtScreen();
+}
+
+class _ListArtScreen extends State<ListArtScreen> {
   @override
   Widget build (BuildContext context){
+
+    final creationPaths = context.watch<ConfigurationData>().creations;
+
+
     return Scaffold(
       appBar: AppBar(
-        title: Text('Pixel Art List'),
+        title: Text(widget.title),
       ),
       body: ListView.builder(
-        itemCount: artList.length,
+        itemCount: creationPaths.length,
         itemBuilder: (context, index){
+          final filePath = creationPaths[index];
+
           return ListTile(
-            leading: Image.asset(artList[index]),
-            title: Text(artList[index]),
+            leading: SizedBox(
+              width: 50, height: 50,
+              child: Image.file(
+                File(filePath), fit: BoxFit.cover,
+                errorBuilder: (context, error, stackTrace){
+                  return const Icon(Icons.error, color: Colors.red,);
+                }
+              )
+            ),
+            title: Text(filePath.split('/').last),
+            subtitle: Text('Ruta: $filePath'),
           );
         }
       ),
@@ -24,11 +51,4 @@ class ListArtScreen extends StatelessWidget {
 
     );
   }
-  
-  final List<String> artList = [
-    'assets/images/Pixel-Art-Hot-Pepper-2-1.webp',
-    'assets/images/Pixel-Art-Pizza-2.webp',
-    'assets/images/Pixel-Art-Watermelon-3.webp',
-  ];
-
 }

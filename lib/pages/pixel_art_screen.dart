@@ -3,6 +3,11 @@ import 'package:logger/logger.dart';
 import 'package:lab_21_08_25/providers/configdata.dart';
 import 'package:provider/provider.dart';
 import 'package:lab_21_08_25/pages/pixel_art_screen_config.dart';
+import 'package:path_provider/path_provider.dart';
+import 'dart:ui' as ui;
+import 'dart:io';
+import 'package:share_plus/share_plus.dart';
+
 
 class PixelArtScreen extends StatefulWidget {
   const PixelArtScreen({super.key, required this.title});
@@ -38,6 +43,55 @@ class _PixelArtScreen extends State<PixelArtScreen> {
     (index) => Colors.transparent,
   );
 
+
+  Future<void> _savePixelArt() async {
+    final recorder = ui.PictureRecorder();
+    final canvas = Canvas(recorder, Rect.fromLTWH(0,0, _sizeGrid*20.0, _sizeGrid*20.0));
+    for(int row = 0; row < _sizeGrid; row++){
+      for(int col = 0; col < _sizeGrid; col++){
+        final color = _cellColors[row *_sizeGrid + col].value;
+        final paint = Paint()..color = Color(color);
+        final rect = Rect.fromLTWH(col*20.0, row*20.0, 20.0, 20.0);
+        canvas.drawRect(rect, paint);
+      }
+    }
+    
+    final picture = recorder.endRecording();
+    final image = await picture.toImage(_sizeGrid*20, _sizeGrid*20);
+    final byteData = await image.toByteData(format: ui.ImageByteFormat.png);
+    final imageBytes = byteData!.buffer.asUint8List();
+
+    final directory = await getApplicationDocumentsDirectory();
+    final filePath = '${directory.path}/pixel_art_${DateTime.now().millisecondsSinceEpoch}.png';
+
+    final file = File(filePath);
+    await file.writeAsBytes(imageBytes);
+
+    log.d("Pixel art saved to: $filePath");
+
+    context.read<ConfigurationData>().addCreation(filePath);
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text('Pixel art saved to: $filePath')),
+    );
+  }
+
+
+  Future<void> _sharePixelArt(String filePath) async {
+    try {
+      await Share.shareXFiles(
+        [XFile(filePath)],
+        text: 'Mira mi ultima creacion de pixel',
+        subject: 'Pixel Art Compartido',
+      );
+      log.d('Opening share dialog for: $filePath');
+    } catch (e) {
+      log.e('Error sharing: $e');
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('No s epudo compartir la imagen: $e')),
+      );
+    }
+  }
 
 
   void _goToPixelConfig(){
@@ -211,16 +265,47 @@ class _PixelArtScreen extends State<PixelArtScreen> {
                 ),
               )
             ),
-            ElevatedButton(
-              onPressed: _goToPixelConfig,
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                children: [
-                  Icon(Icons.settings),
-                  Text('Configuration'),
-                ],
-              ),
-            )
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+              children: [    
+                ElevatedButton(
+                  onPressed: _goToPixelConfig,
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                    children: [
+                      Icon(Icons.settings),
+                      Text('Configuration'),
+                    ],
+                  ),
+                ),
+                ElevatedButton(
+                  onPressed: _savePixelArt,
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                    children: [
+                      Icon(Icons.save),
+                      Text('Save')
+                    ]
+                  )
+                ),
+                ElevatedButton(
+                  onPressed: () {
+                    final lastPath = context.read<ConfigurationData>().lastCreationPath;
+                    if(lastPath != null){
+                      _sharePixelArt(lastPath);
+                    }
+                  },
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                    children: [
+                      Icon(Icons.share),
+                      Text('Share')
+                    ]
+                  )
+                ),
+
+              ]
+            ),
           ]
         )
       ),

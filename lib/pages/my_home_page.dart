@@ -2,6 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:lab_21_08_25/pages/list_art.dart';
 import 'package:lab_21_08_25/pages/about.dart';
 import 'package:lab_21_08_25/pages/pixel_art_screen.dart';
+import 'package:path_provider/path_provider.dart';
+import 'dart:io';
+import 'package:lab_21_08_25/providers/configdata.dart';
+import 'package:provider/provider.dart';
 
 class MyHomePage extends StatefulWidget {
   const MyHomePage({super.key, required this.title});
@@ -19,7 +23,7 @@ class _MyHomePageState extends State<MyHomePage> {
   void _goToListArt(){
     Navigator.push(
       context,
-      MaterialPageRoute(builder: (context) => ListArtScreen()),
+      MaterialPageRoute(builder: (context) => ListArtScreen(title: 'List of Pixel Art',)),
     );
   }
 
@@ -36,10 +40,27 @@ class _MyHomePageState extends State<MyHomePage> {
       MaterialPageRoute(builder: (context) => PixelArtScreen(title: 'Pixel Art Screen'))
     );
   }
-  
+
 
   @override
   Widget build(BuildContext context) {
+
+    final creationPaths = context.watch<ConfigurationData>().creations;
+    Widget imageLast;
+
+    if(creationPaths.isNotEmpty){
+      final lastImagePath = creationPaths.first;
+
+      imageLast = Image.file(
+        File(lastImagePath),
+        width: 400,
+        height: 400,
+        fit: BoxFit.cover
+      );
+    }
+    else{ //imagen ultima
+      imageLast = Image.asset('assets/images/Pixel-Art-Hot-Pepper-2-1.webp', width: 400, height: 400, fit: BoxFit.cover,);
+    }
 
     return Scaffold(
       appBar: AppBar(
@@ -57,27 +78,18 @@ class _MyHomePageState extends State<MyHomePage> {
         child: Card(
           elevation: 20,
           color: Colors.purple,
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: <Widget>[
-              //const Text('Pixel Art sobre una grilla personalizable'),
-              SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                child: Row(
-                  children:[
-                    Image.asset('assets/images/Pixel-Art-Hot-Pepper-2-1.webp', width: 400, height: 400, fit: BoxFit.cover,),
-                    Image.asset('assets/images/Pixel-Art-Pizza-2.webp', width: 400, height: 400, fit: BoxFit.cover,),
-                    Image.asset('assets/images/Pixel-Art-Watermelon-3.webp', width: 400, height: 400, fit: BoxFit.cover,),
-                  ]
-                ),
-              ),
-              // Text( '$_counter', style: Theme.of(context).textTheme.headlineMedium, ),
-              ..._makeArtButtons()
-            ],
-          ),
+          child: SingleChildScrollView(
+            scrollDirection: Axis.vertical,
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: <Widget>[
+                //_imageScrollSidePreview(),
+                imageLast,              //Preview de la ultima imagen
+                ..._makeArtButtons()
+              ],
+            ),
+          ), 
         ),
-
-
       ),
       floatingActionButton: FloatingActionButton(
         onPressed: _goToPixelArt,
@@ -88,6 +100,18 @@ class _MyHomePageState extends State<MyHomePage> {
     );
   }
 
+  Widget _imageScrollSidePreview(){
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      child: Row(
+        children:[
+          Image.asset('assets/images/Pixel-Art-Hot-Pepper-2-1.webp', width: 400, height: 400, fit: BoxFit.cover,),
+          Image.asset('assets/images/Pixel-Art-Pizza-2.webp', width: 400, height: 400, fit: BoxFit.cover,),
+          Image.asset('assets/images/Pixel-Art-Watermelon-3.webp', width: 400, height: 400, fit: BoxFit.cover,),
+        ]
+      ),
+    );
+  }
 
   List<Widget> _makeArtButtons(){
     return[
