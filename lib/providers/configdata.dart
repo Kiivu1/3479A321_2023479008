@@ -10,12 +10,14 @@ class ConfigurationData extends ChangeNotifier{
   bool _isNumbersShowing = true;
   List<String> _creations = [];
   String? _lastCreationPath;
+  double _backgroundOpacity = 0.5;
 
   int get size => _size;
   bool get isCustomPaletteEnabled => _isCustomPaletteEnabled;
   bool get isNumbersShowing => _isNumbersShowing;
   List<String> get creations => _creations;
   String? get lastCreationPath => _lastCreationPath;
+  double get backgroundOpacity => _backgroundOpacity;
 
   Future<void> addCreation(String filePath) async{
     _creations.insert(0, filePath);
@@ -45,6 +47,14 @@ class ConfigurationData extends ChangeNotifier{
     }
   }
 
+  Future<void> setBackgroundOpacity(double newOpacity) async{
+    if (_backgroundOpacity != newOpacity){
+      _backgroundOpacity = newOpacity;
+      await _sharedPrefs.saveOpacity(newOpacity);
+      notifyListeners();
+    }
+  }
+
   ConfigurationData(this._sharedPrefs){
     _loadPreferences();
   }
@@ -54,6 +64,7 @@ class ConfigurationData extends ChangeNotifier{
     _isCustomPaletteEnabled = await _sharedPrefs.loadIsCustomPaletteEnabled();
     _isNumbersShowing = await _sharedPrefs.loadIsNumbersShowing();
     _creations = await _sharedPrefs.loadCreations();
+    _backgroundOpacity = await _sharedPrefs.loadBackgroundOpacity();
 
     notifyListeners();
   }
